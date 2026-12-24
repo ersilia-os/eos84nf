@@ -1,0 +1,52 @@
+{
+  "eos_id": "eos84nf",
+  "slug": "genmol-superstructure",
+  "task": "Sampling",
+  "subtask": "Generation",
+  "status": "pointers_only",
+  "caveat": "The link goes to version 1 of the SAFE dataset, which trained GenMol. The current version 2 on Hugging Face has other rows. The weights saw at most 102 million of the 945 million training rows, and the authors do not say which ones.",
+  "licence_note": "Both datasets contain ZINC structures. ZINC is free to use, but major portions may not be redistributed without written permission (https://wiki.docking.org/index.php/UCSF_ZINC_License). The SAFE authors label version 1 of their dataset CC BY 4.0 and version 2 Apache-2.0.",
+  "label_origin": "none",
+  "negatives": "none",
+  "training_subset": "none",
+  "data_match": "none",
+  "libraries": [
+    {
+      "name": "safe-dataset-v1",
+      "status": "pointer",
+      "dataset_role": "generative-training",
+      "dataset": "SAFE dataset version 1 (datamol-io/safe-gpt on Hugging Face, revision b83175cd7394, October 2023): SAFE strings of molecules from ZINC and UniChem",
+      "n_compounds": 1182796783,
+      "reason_code": "too_large",
+      "reason": "46.3 GB on Hugging Face (128 parquet files).",
+      "dataset_url": "https://huggingface.co/datasets/datamol-io/safe-gpt/tree/b83175cd7394",
+      "data_license": "NOASSERTION",
+      "data_license_source": "https://zinc20.docking.org/",
+      "data_license_basis": "database-terms",
+      "evidence": "model/checkpoints/model.ckpt has the same size (1,396,949,417 bytes) as model.ckpt of GenMol v1 on NVIDIA NGC, and five ranges of 300 kB are identical, including the end of the file; training settings stored in the checkpoint (step 50,000, epoch 0, batch size 2,048, vocabulary 1,880); Lee et al., arXiv 2501.06158, section 5 and Table 6, whose row counts per split equal those in the parquet files of revision b83175cd7394; GenMol README, which names this revision as the original data",
+      "confidence": "high",
+      "note": "n_compounds is the number of rows: 945,455,307 train, 118,890,444 test and 118,451,032 validation. The released training code reads the train split only. 50,000 steps of 2,048 molecules give at most 102.4 million rows, less than one pass. Version 1 contains some invalid SAFE strings, which the authors removed in version 2 (January 2026, 1,166,728,585 rows), after these weights were released. The tokenizer the model loads (tokenizer.json, 1,880 tokens) is the one of SAFE-GPT, which its authors trained on their full dataset."
+    },
+    {
+      "name": "zinc250k",
+      "status": "pointer",
+      "dataset_role": "reference-set",
+      "dataset": "ZINC250k (250k_rndm_zinc_drugs_clean_3.csv)",
+      "n_compounds": 249455,
+      "reason_code": "public_dataset",
+      "reason": "Public file of 22.6 MB, so it is linked. It did not train the weights. It gives the distribution of sequence lengths from which the model draws the size of each new molecule.",
+      "dataset_url": "https://www.kaggle.com/datasets/basu369victor/zinc250k",
+      "data_license": "NOASSERTION",
+      "data_license_source": "https://wiki.docking.org/index.php/UCSF_ZINC_License",
+      "data_license_basis": "database-terms",
+      "evidence": "model/framework/code/data/len.pk is identical to data/len.pk in github.com/NVIDIA-Digital-Bio/genmol and holds 249,455 integers, one per ZINC250k molecule and in the same order (correlation with SMILES length 0.74, against 0.00 when shuffled); Lee et al., arXiv 2501.06158, appendices D.3 and D.4 (mask lengths sampled from the ZINC250k distribution); sampler.py, _insert_mask; the GenMol README links this Kaggle page",
+      "confidence": "high",
+      "note": "The model repository stores only the lengths (10 to 87), not the molecules. The fragment vocabularies that the authors also built from ZINC250k are for goal-directed generation and are not used here."
+    }
+  ],
+  "migration": {
+    "from": "October 2026 collection record (README and provenance.csv)",
+    "collected": "October 2026",
+    "converted": "2026-12-24"
+  }
+}
